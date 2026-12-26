@@ -4,7 +4,7 @@
    Ohne gültigen GitHub Schlüssel mit Schreibrecht kann nichts gespeichert werden. */
 const OWNER = '44K33', REPO = 'ggs', BRANCH = 'main', FILE = 'data.js';
 const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
-const DEMO = new URLSearchParams(location.search).has('demo');
+const DEMO = window.ADMIN_DEMO === true || new URLSearchParams(location.search).has('demo');
 const MON = ['Jan','Feb','März','Apr','Mai','Juni','Juli','Aug','Sep','Okt','Nov','Dez'];
 
 const $ = s => document.querySelector(s);
