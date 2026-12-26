@@ -244,8 +244,10 @@ footer{border-top:1px solid var(--line2);color:var(--dim);font-size:14px;padding
 <style>
 /* LED Ticker */
 .ticker{border-bottom:1px solid var(--line2);overflow:hidden;height:44px;display:flex;align-items:center;background:#050505;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.ticker .tk{display:flex;flex:none;width:max-content;animation:tick 70s linear infinite}
-.ticker:hover .tk,.ticker:focus-within .tk{animation-play-state:paused}
+.ticker .tk{display:flex;flex:none;width:max-content;will-change:transform}
+.ticker{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.ticker.dragging{cursor:grabbing}
+.ticker:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 .ticker .tr{flex:none;display:flex;align-items:center;white-space:nowrap;padding-right:0}
 .ti{flex:none;display:flex;align-items:center;white-space:nowrap;border:1px solid #6a6a6a;background:#0b0b0b}
 .tb{font-family:Doto,monospace;font-weight:900;font-variation-settings:"ROND" 100;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:#fff;padding:4px 10px;line-height:1.2}
@@ -258,7 +260,7 @@ footer{border-top:1px solid var(--line2);color:var(--dim);font-size:14px;padding
 .tamp{color:#777;font-size:13px;padding:0 4px}
 .ticker .sep{flex:none;width:28px}
 @keyframes tick{to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){.ticker{overflow-x:auto;mask-image:none}.ticker .tk{animation:none}.ticker .tr+.tr{display:none}}
+
 
 /* Kompakte Kopfzeile und Tab Leiste */
 header,.brand img,.brand span,header .wrap{transition:min-height .25s,width .25s,height .25s,font-size .25s}

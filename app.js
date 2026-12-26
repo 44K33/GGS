@@ -377,6 +377,54 @@ function ticker() {
   const item = l => `<span class="ti">${box('tdate', fdate(l.date))}${winnersOf(l).map(w => box('', esc(P(w.p).name)) + box('tdeck', esc(w.deck))).join('<span class="tamp">&amp;</span>')}${box('tcnt', countOf(l) + ' Spieler')}</span>`;
   const line = L.map(item).join('<span class="sep" aria-hidden="true"></span>') + '<span class="sep" aria-hidden="true"></span>';
   T.querySelector('.tk').innerHTML = `<span class="tr">${line}</span><span class="tr" aria-hidden="true">${line}</span>`;
+  tickerMotion(T);
+}
+
+/* Ticker läuft von selbst und lässt sich mit Maus oder Finger anschieben.
+   Nach dem Loslassen gleitet er mit Schwung weiter und läuft dann langsam wieder in die normale Geschwindigkeit über. */
+function tickerMotion(T) {
+  const tk = T.querySelector('.tk');
+  const base = -0.04;   // normale Geschwindigkeit in Pixel pro Millisekunde (nach links)
+  const tau = 900;      // wie lange der Schwung nachwirkt (ms)
+  let x = 0, half = 0, v = base, hover = false, afterDrag = false, drag = null, dragEnd = 0, last = performance.now();
+  const measure = () => { half = tk.firstElementChild.getBoundingClientRect().width; };
+  const wrap = () => { if (half) { x %= half; if (x > 0) x -= half; } };
+  const paint = () => { tk.style.transform = `translate3d(${x}px,0,0)`; };
+  measure(); addEventListener('resize', measure);
+  const loop = t => {
+    const dt = Math.min(64, t - last); last = t;
+    if (!drag) {
+      const target = RM.matches ? 0 : base;
+      v = target + (v - target) * Math.exp(-dt / tau);
+      if (v) { x += v * dt; wrap(); paint(); }
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+  T.addEventListener('pointerdown', e => {
+    drag = { start: e.clientX, x0: x, id: e.pointerId, lx: e.clientX, lt: e.timeStamp, vel: 0 };
+    T.setPointerCapture(e.pointerId); T.classList.add('dragging');
+  });
+  T.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dt = e.timeStamp - drag.lt;
+    if (dt > 0) drag.vel = drag.vel * 0.6 + ((e.clientX - drag.lx) / dt) * 0.4;
+    drag.lx = e.clientX; drag.lt = e.timeStamp;
+    x = drag.x0 + (e.clientX - drag.start); wrap(); paint();
+  });
+  const end = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const still = e.timeStamp - drag.lt > 80;           // kurz angehalten vor dem Loslassen: kein Schwung
+    v = still ? 0 : Math.max(-4, Math.min(4, drag.vel));
+    drag = null; afterDrag = true; dragEnd = performance.now(); T.classList.remove('dragging');
+  };
+  T.addEventListener('pointerup', end); T.addEventListener('pointercancel', end);
+  /* Tastatur: Pfeiltasten geben einen Schubs */
+  T.tabIndex = 0;
+  T.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault(); v = e.key === 'ArrowLeft' ? 1.2 : -1.2; afterDrag = true;
+  });
 }
 ticker();
 
