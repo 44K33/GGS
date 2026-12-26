@@ -10,7 +10,20 @@ Website der Carab Goat Format Locals: Rangliste, Locals, Spieler, Decks und Goat
 - `fonts/`, `img/`: Schriften, Logo, App Icons und Vorschaubild (`og.jpg`)
 - `manifest.webmanifest`: damit man die Seite auf dem Handy zum Homescreen hinzufügen kann
 
-## Nach einem Local
+## Admin Panel (empfohlen)
+
+Unter `https://44k33.github.io/GGS/admin.html` trägst du Locals, Spieler, GGP Infos und Einstellungen ein. «Speichern und online stellen» schreibt `data.js` direkt ins Repository, die Seite ist danach in etwa einer Minute aktuell.
+
+Zugriff hat nur, wer einen GitHub Schlüssel mit Schreibrecht für dieses Repository hat:
+
+1. GitHub → Profilbild → Settings → Developer settings → Personal access tokens → Fine grained tokens → Generate new token.
+2. Repository access: Only select repositories → `GGS`.
+3. Permissions → Repository permissions → Contents: Read and write.
+4. Schlüssel kopieren und im Admin Panel einfügen. Niemandem schicken.
+
+Zum Ausprobieren ohne Speichern: `admin.html?demo`.
+
+## Nach einem Local (von Hand, ohne Admin Panel)
 
 1. `data.js` öffnen.
 2. Neue Spieler unter `players` ergänzen, zum Beispiel `cyril: { name: "Cyril", tag: "" },`
