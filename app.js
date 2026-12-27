@@ -91,7 +91,7 @@ const views = {
     const s = stats(season);
     const head = `<div class="hero"><div>${kick(`Carab Goat Format Locals ${esc(season)}`)}<h1>Saison ${esc(season)}</h1>
       <div class="stats"><div>${cnt(s.L.length)}Locals</div><div>${cnt(s.total)}Spieler</div><div>${cnt(s.winners)}verschiedene Sieger</div><div>${cnt(s.shared)}geteilte Siege</div></div></div>
-      <img src="img/logo-400.webp" width="190" height="190" alt="Goat Gang Logo"></div>`;
+      <img src="img/logo.svg" width="190" height="190" alt="Goat Gang Logo"></div>`;
     if (!s.L.length) return { title: `Saison ${season}`, html: head + `<div style="margin-top:32px">${empty('Diese Saison hat noch keine Locals. Sobald das erste Resultat eingetragen ist, erscheint hier die Rangliste.')}</div>${ggpBand()}` };
     const [p1, p2, p3] = s.players;
     const rest = s.players.slice(3, 10);
@@ -229,7 +229,7 @@ const views = {
     const spots = g.maxPlayers ? `${g.registered} von ${g.maxPlayers} Plätzen belegt` : `${g.registered} angemeldet`;
     return { title: g.title, html: `<div class="hero"><div>${kick('Carab Goat Format')}<h1>${esc(g.title)}</h1>
       ${g.wip !== false ? `<div style="margin-top:18px"><span class="wip">In Arbeit</span></div><p class="wipnote">Datum, Ort und Anmeldung werden noch geplant. Alle Infos erscheinen hier, sobald sie feststehen.</p>` : ''}
-      ${g.registrationUrl ? `<div class="stats"><div>${cnt(g.registered)}${g.maxPlayers ? `von ${g.maxPlayers} Plätzen` : 'Anmeldungen'}</div></div>` : ''}</div><img src="img/logo-400.webp" width="190" height="190" alt="Goat Gang Logo"></div>
+      ${g.registrationUrl ? `<div class="stats"><div>${cnt(g.registered)}${g.maxPlayers ? `von ${g.maxPlayers} Plätzen` : 'Anmeldungen'}</div></div>` : ''}</div><img src="img/logo.svg" width="190" height="190" alt="Goat Gang Logo"></div>
       <h2>Infos</h2><div class="info">${rows.map(([k,v]) => `<div><b>${k}</b><span class="${v ? '' : 'muted'}">${esc(v || tba)}</span></div>`).join('')}</div>
       <h2>Regeln</h2>${g.rules.length ? `<table><tbody>${g.rules.map(r => `<tr><td>${esc(r)}</td></tr>`).join('')}</tbody></table>` : `<p class="muted">${tba}</p>`}
       <h2>Anmeldung</h2>${g.registrationUrl ? `<p class="muted">${spots}</p><a class="btn" href="${esc(g.registrationUrl)}" target="_blank" rel="noopener">Jetzt anmelden</a>` : `<p class="muted">Die Anmeldung öffnet bald.</p><span class="btn off" aria-disabled="true">Anmeldung noch nicht offen</span>`}` };
@@ -365,6 +365,9 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-vt],[data-go],a[data-vtn]');
   if (t) markVT(t.matches('[data-go]') ? t : t);
 }, true);
+
+/* Weihnachtsmütze vom 1. Dezember bis 6. Januar */
+{ const d = new Date(), m = d.getMonth(), day = d.getDate(); document.documentElement.classList.toggle('xmas', m === 11 || (m === 0 && day <= 6)); }
 
 /* LED Ticker mit den letzten Resultaten */
 function ticker() {

@@ -98,7 +98,7 @@ header .wrap{display:flex;align-items:center;gap:12px;min-height:var(--head)}
 </style>
 <header>
   <div class="wrap">
-    <a class="brand" href="#" aria-label="Goat Gang Übersicht"><img src="img/logo-96.webp" width="44" height="44" alt=""><span>Goat Gang</span></a>
+    <a class="brand" href="#" aria-label="Goat Gang Übersicht"><span class="lw"><img src="img/logo.svg" width="44" height="44" alt=""><svg class="hat" viewBox="0 0 100 70" aria-hidden="true"><path d="M17 54 C24 24 42 8 64 10 C79 12 87 23 87 35 L79 35 C77 27 71 23 63 25 C72 33 79 44 83 54 Z" fill="#d42a2a"/><rect x="8" y="50" width="84" height="16" rx="8" fill="#fff"/><circle cx="83" cy="37" r="8" fill="#fff"/></svg></span><span>Goat Gang</span></a>
     <nav class="nav" id="nav" aria-label="Hauptnavigation">
       <a href="#" data-v="home"><span class="long">Übersicht</span><span class="short">Start</span></a>
       <a href="#locals" data-v="locals">Locals</a>
@@ -243,6 +243,12 @@ footer{border-top:1px solid var(--line2);color:var(--dim);font-size:14px;padding
 
 
 <style>
+
+/* Weihnachtsmütze, nur vom 1. Dezember bis 6. Januar */
+.lw{position:relative;display:inline-flex;flex:none}
+.hat{display:none;position:absolute;pointer-events:none}
+.xmas .hat{display:block}
+.brand .hat{width:34px;left:10px;top:-13px;transform:rotate(14deg)}
 /* LED Ticker */
 .ticker{border-bottom:1px solid var(--line2);overflow:hidden;height:44px;display:flex;align-items:center;background:#050505;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .ticker .tk{display:flex;flex:none;width:max-content;will-change:transform}
