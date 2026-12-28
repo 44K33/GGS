@@ -369,6 +369,94 @@ document.addEventListener('click', e => {
 /* Weihnachtsmütze vom 1. Dezember bis 6. Januar */
 { const d = new Date(), m = d.getMonth(), day = d.getDate(); document.documentElement.classList.toggle('xmas', m === 11 || (m === 0 && day <= 6)); }
 
+
+/* Schneefall im Hintergrund, nur in der Weihnachtszeit */
+(function snow() {
+  if (!document.documentElement.classList.contains('xmas')) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = document.createElement('canvas'); c.id = 'snow'; c.setAttribute('aria-hidden', 'true');
+  document.body.prepend(c);
+  const x = c.getContext('2d');
+  let W = 0, H = 0, dpr = 1, flakes = [];
+  const mouse = { x: -9999, y: -9999, vx: 0, vy: 0, t: 0 };
+  function make(top) {
+    const r = Math.random() * 1.6 + 0.6;
+    return { x: Math.random() * W, y: top ? -10 : Math.random() * H, r, vy: r * 0.22 + 0.12, vx: 0, ph: Math.random() * 6.28, a: Math.random() * 0.45 + 0.25 };
+  }
+  function size() {
+    dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+    c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(110, W * H / 14000));
+    while (flakes.length < n) flakes.push(make(false));
+    flakes.length = n;
+  }
+  size(); addEventListener('resize', size);
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const now = performance.now(), dt = Math.max(16, now - mouse.t);
+    mouse.vx = (e.clientX - mouse.x) / dt; mouse.vy = (e.clientY - mouse.y) / dt;
+    mouse.x = e.clientX; mouse.y = e.clientY; mouse.t = now;
+  }, { passive: true });
+  document.addEventListener('mouseleave', () => { mouse.x = mouse.y = -9999; });
+  let last = performance.now(), run = true;
+  document.addEventListener('visibilitychange', () => { run = !document.hidden; if (run) { last = performance.now(); requestAnimationFrame(tick); } });
+  const SEL = '.tile,.pcard,.golinks a,.lc,.band,.chip,table,.card,.drop';
+  let boxEls = [], boxAt = 0;
+  function rects() {
+    const out = [];
+    for (const el of boxEls) {
+      const r = el.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < H && r.width > 0) out.push({ el, l: r.left, t: r.top, r: r.right, b: r.bottom });
+    }
+    return out;
+  }
+  function inside(rs, px, py) { for (const b of rs) if (px > b.l && px < b.r && py > b.t && py < b.b) return b; return null; }
+  function tick(now) {
+    if (!run) return;
+    const dt = Math.min(50, now - last) / 16.67; last = now;
+    const R = 110, fresh = now - mouse.t < 120;
+    if (now - boxAt > 600) { boxEls = [...document.querySelectorAll(SEL)]; boxAt = now; }
+    const rs = rects();
+    x.clearRect(0, 0, W, H); x.fillStyle = '#fff';
+    for (const f of flakes) {
+      if (f.land) {
+        const r = f.land.el.getBoundingClientRect();
+        const lx = r.left + f.land.ox, ly = r.top - f.r;
+        f.land.life -= 0.004 * dt;
+        const near = (lx - mouse.x) ** 2 + (ly - mouse.y) ** 2 < 45 * 45;
+        if (f.land.life <= 0 || !r.width || near || lx > r.right) {
+          if (near) { f.x = lx; f.y = ly - 2; f.vx = mouse.vx * 2; f.vy = -0.6; delete f.land; }
+          else { Object.assign(f, make(true)); delete f.land; }
+        } else {
+          x.globalAlpha = f.a * Math.min(1, f.land.life * 3); x.beginPath(); x.arc(lx, ly, f.r, 0, 6.283); x.fill();
+        }
+        continue;
+      }
+      const py = f.y;
+      f.ph += 0.012 * dt;
+      const dx = f.x - mouse.x, dy = f.y - mouse.y, d2 = dx * dx + dy * dy;
+      if (d2 < R * R) {
+        const d = Math.sqrt(d2) || 1, k = (1 - d / R);
+        f.vx += (dx / d) * k * 0.35 * dt;
+        if (fresh) { f.vx += mouse.vx * k * 0.6 * dt; f.vy += mouse.vy * k * 0.3 * dt; }
+      }
+      f.vx *= Math.pow(0.95, dt);
+      f.vy += ((f.r * 0.22 + 0.12) - f.vy) * 0.04 * dt;
+      f.x += (f.vx + Math.sin(f.ph) * 0.25) * dt; f.y += f.vy * dt;
+      if (f.y > H + 6) Object.assign(f, make(true));
+      if (f.x < -6) f.x = W + 6; else if (f.x > W + 6) f.x = -6;
+      const hit = inside(rs, f.x, f.y);
+      if (hit) {
+        if (py <= hit.t && f.vy > 0 && Math.random() < 0.7) { f.land = { el: hit.el, ox: f.x - hit.l, life: 1 }; continue; }
+        continue;
+      }
+      x.globalAlpha = f.a; x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.283); x.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+
 /* LED Ticker mit den letzten Resultaten */
 function ticker() {
   const T = document.getElementById('ticker');
